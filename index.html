@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ForgeQ - PFMEA Form</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="app-layout">
+
+    <aside class="sidebar">
+
+        <h2>ForgeQ</h2>
+        <p>APQP Management</p>
+
+        <nav>
+            <a href="#dashboard">Dashboard</a>
+            <a href="#project">Project Information</a>
+            <a href="#process">Process Information</a>
+            <a href="#failure">Failure Analysis</a>
+            <a href="#risk">Risk Assessment</a>
+            <a href="#actions">Recommended Actions</a>
+        </nav>
+
+    </aside>
+
+    <main class="main-content">
+
+    <h1>ForgeQ - Digital PFMEA</h1>
+    <p>Process Failure Mode and Effects Analysis</p>
+
+    <header id="dashboard">
+    <h1>Digital APQP Management</h1>
+    <p>Manage your manufacturing quality processes.</p>
+    <div class="dashboard-cards">
+
+    <div class="stat-card">
+        <h3>Total Projects</h3>
+        <h1 id ="totalProjects">0</h1>
+        <p>Projects created</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>PFMEA Records</h3>
+        <h1 id ="totalRecords">0</h1>
+        <p>Records available</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Pending Actions</h3>
+        <h1 id ="pendingActions">0</h1>
+        <p>Actions to review</p>
+    </div>
+
+</div>
+</header>
+    <div class="card" id ="project">
+
+    
+    <h2>Project Information</h2>
+
+    <label>Project Name:</label>
+    <input type="text" id="projectName" placeholder="Enter project name">
+
+    <br><br>
+
+    <label>Product Name:</label>
+    <input type="text" placeholder="Enter product name">
+
+    <br><br>
+
+    <label>Prepared By:</label>
+    <input type="text" placeholder="Enter your name">
+
+    <br><br>
+
+    </div>
+
+    <div class="card" id="process">
+
+    <h2>Process Information</h2>
+
+<label>Process Step:</label>
+<input type="text" placeholder="Example: CNC Machining">
+
+<br><br>
+
+<label>Machine Name:</label>
+<input type="text" placeholder="Enter machine name">
+
+<br><br>
+
+<label>Process Description:</label>
+<input type="text" placeholder="Describe the process">
+
+<br><br>
+
+    </div>
+
+    <div class="card" id="failure">
+
+<h2>Failure Analysis</h2>
+
+<label>Failure Mode:</label>
+<input type="text" id="failureMode" placeholder="Example: Incorrect dimensions">
+
+<br><br>
+
+<label>Failure Effect:</label>
+<input type="text" id="failureEffect" placeholder="Enter failure effect">
+
+<br><br>
+
+<label>Failure Cause:</label>
+<input type="text" id="failureCause" placeholder="Enter failure cause">
+
+<br><br>
+
+    </div>
+
+
+<div class="card" id="risk">
+<h2>Risk Assessment</h2>
+
+<label>Severity (1-10):</label>
+<input type="number" id="severity" min="1" max="10">
+
+<br><br>
+
+<label>Occurrence (1-10):</label>
+<input type="number" id="occurrence" min="1" max="10">
+
+<br><br>
+
+<label>Detection (1-10):</label>
+<input type="number" id="detection" min="1" max="10">
+
+<br><br>
+
+<button type="button" onclick="calculateRPN()">
+    Calculate RPN
+</button>
+
+<h3 id="result">RPN: 0</h3>
+
+</div>
+
+<div class="card" id="actions">
+
+<h2>Recommended Actions</h2>
+
+<label>Corrective Action:</label>
+<input type="text" placeholder="Enter corrective action">
+
+<br><br>
+
+<label>Responsible Person:</label>
+<input type="text" placeholder="Enter responsible person's name">
+
+<br><br>
+
+<label>Target Date:</label>
+<input type="date">
+
+<br><br>
+
+<label>Action Status:</label>
+
+<select id="actionStatus">
+    <option>Pending</option>
+    <option>In Progress</option>
+    <option>Completed</option>
+</select>
+
+</div>
+
+<br><br>
+
+    <button type="button" onclick="saveForm()">
+    Save
+    </button>
+    <button type="button" onclick="submitForReview()">
+    Submit for Review
+</button>
+
+<p id="message"></p>
+
+
+<div class="card" id="records">
+
+    <h2>PFMEA Records</h2>
+
+    <table id="recordsTable">
+
+        <thead>
+            <tr>
+                <th>Project Name</th>
+                <th>Failure Mode</th>
+                <th>Failure Effect</th>
+                <th>Failure Cause</th>
+                <th>Action Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody id="recordsBody">
+        </tbody>
+
+    </table>
+
+</div>
+
+    </main>
+
+    </div>
+
+ <script>
+function calculateRPN() {
+
+    let s = Number(document.getElementById("severity").value);
+    let o = Number(document.getElementById("occurrence").value);
+    let d = Number(document.getElementById("detection").value);
+
+    if (s < 1 || s > 10 || o < 1 || o > 10 || d < 1 || d > 10) {
+        alert("Please enter values between 1 and 10");
+        return;
+    }
+
+    let rpn = s * o * d;
+
+    document.getElementById("result").innerText = "RPN: " + rpn;
+}
+
+
+</script> 
+    
+
+
+<script>
+
+function saveForm() {
+
+    let fields = document.querySelectorAll("input, select");
+
+    let formData = [];
+
+    fields.forEach(function(field) {
+        formData.push(field.value);
+    });
+
+    localStorage.setItem("pfmeaData", JSON.stringify(formData));
+    updateDashboard();
+
+    alert("Your information has been saved!");
+
+}
+
+
+// Load previously saved information
+
+window.onload = function() {
+
+    let savedData = JSON.parse(localStorage.getItem("pfmeaData"));
+
+    if (savedData) {
+
+        let fields = document.querySelectorAll("input, select");
+
+        fields.forEach(function(field, index) {
+            field.value = savedData[index] ?? "";
+        });
+
+    }
+
+};
+    
+
+
+</script>
+
+<script>
+
+function updateDashboard() {
+
+    // Get information from the form
+
+    let project = document.getElementById("projectName").value.trim();
+
+    let failure = document.getElementById("failureMode").value.trim();
+
+    let status = document.getElementById("actionStatus").value;
+
+
+    // Update total projects
+
+    document.getElementById("totalProjects").innerText =
+        project !== "" ? 1 : 0;
+
+
+    // Update PFMEA records
+
+    document.getElementById("totalRecords").innerText =
+        failure !== "" ? 1 : 0;
+
+
+    // Update pending actions
+
+    document.getElementById("pendingActions").innerText =
+        status === "Pending" ? 1 : 0;
+
+}
+
+
+// Update dashboard when page loads
+
+window.addEventListener("load", updateDashboard);
+window.addEventListener("load", displayRecords);
+
+</script>
+
+<script>
+    function submitForReview() {
+
+    let mode = document.getElementById("failureMode").value.trim();
+
+    let effect = document.getElementById("failureEffect").value.trim();
+
+    let cause = document.getElementById("failureCause").value.trim();
+
+    let message = document.getElementById("message");
+
+    if (mode === "" || effect === "" || cause === "") {
+
+        message.innerText =
+            "Please complete all three failure analysis fields.";
+
+        message.style.color = "red";
+
+        return;
+    }
+
+    let record = {
+    project: document.getElementById("projectName").value.trim(),
+    mode: mode,
+    effect: effect,
+    cause: cause,
+    status: document.getElementById("actionStatus").value
+};
+
+let records = JSON.parse(localStorage.getItem("pfmeaRecords")) || [];
+
+records.push(record);
+
+localStorage.setItem("pfmeaRecords", JSON.stringify(records));
+
+displayRecords();
+
+message.innerText = "PFMEA record submitted successfully!";
+message.style.color = "green";
+
+function displayRecords() {
+
+    let records = JSON.parse(localStorage.getItem("pfmeaRecords")) || [];
+
+    let tableBody = document.getElementById("recordsBody");
+
+    tableBody.innerHTML = "";
+
+    records.forEach(function(record, index) {
+
+        let row = document.createElement("tr");
+
+        // Create information columns
+        let values = [
+            record.project,
+            record.mode,
+            record.effect,
+            record.cause,
+            record.status
+        ];
+
+        values.forEach(function(value) {
+
+            let cell = document.createElement("td");
+
+            cell.textContent = value;
+
+            row.appendChild(cell);
+
+        });
+
+        // Create Actions column
+        let actionCell = document.createElement("td");
+
+        let editButton = document.createElement("button");
+        editButton.textContent = "Edit";
+
+        editButton.onclick = function() {
+            editRecord(index);
+        };
+
+        function deleteRecord(index) {
+
+    let records = JSON.parse(localStorage.getItem("pfmeaRecords")) || [];
+
+    let confirmDelete = confirm("Are you sure you want to delete this record?");
+
+    if (confirmDelete) {
+
+        records.splice(index, 1);
+
+        localStorage.setItem("pfmeaRecords", JSON.stringify(records));
+
+        displayRecords();
+
+        alert("Record deleted successfully!");
+
+    }
+
+}
+
+        let deleteButton = document.createElement("button");
+        deleteButton.textContent = "Delete";
+
+        deleteButton.onclick = function() {
+            deleteRecord(index);
+        };
+
+        actionCell.appendChild(editButton);
+        actionCell.appendChild(deleteButton);
+
+        row.appendChild(actionCell);
+
+        tableBody.appendChild(row);
+
+    });
+
+}
+}
+
+
+</script>
+
+</body>
+</html>
